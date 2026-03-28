@@ -4,6 +4,10 @@ using System.Collections.Generic;
 using KiteConnectSample.Helpers;
 using System.Threading.Tasks;
 using System.IO;
+
+
+using System;
+using System.IO;
 using System.Linq;
 using OfficeOpenXml;
 using KiteConnectSample.Models;
@@ -23,7 +27,7 @@ namespace KiteConnectSample
 
         // Initialize key and secret of your app
         static string MyAPIKey = "29o5pweu4njksrqx";
-        static string MySecret = "DFrTStJG4HWr924vFZctSh5whhBEB1Oo";
+        static string MySecret = "xijcnek0m217i5exfvj0m3csui0ksss1";
         static string MyUserId = "LUK126";
 
         // persist these data in settings or db or file
@@ -179,10 +183,7 @@ namespace KiteConnectSample
         };
 
             foreach (String token in instrumentTokens) { 
-                int test=50;
-                if(test-- == 0) {
-                    break;
-                }
+                
                 HistoricalStockDataGetter.GetHistoricalDataForStock(kite, token, DateTime.Now);
             }
 
@@ -213,55 +214,18 @@ namespace KiteConnectSample
         }
 
         
-        private static Task initSession()
+        private async static Task initSession()
         {
             Console.WriteLine("Goto " + kite.GetLoginURL());
-            Console.WriteLine("Use the API secret from the Kite developer app. The login URL does not contain the secret.");
-            string apiSecret = ResolveApiSecret();
             Console.WriteLine("Enter request token: ");
 
             string requestToken = Console.ReadLine(); //  await ZerodhaAccessTokenReceiver.GetAccessToken();
-            User user = kite.GenerateSession(requestToken, apiSecret);
+            User user = kite.GenerateSession(requestToken, MySecret);
 
             //Console.WriteLine(Utils.JsonSerialize(user));
 
             MyAccessToken = user.AccessToken;
             MyPublicToken = user.PublicToken;
-            return Task.CompletedTask;
-        }
-
-        private static string ResolveApiSecret()
-        {
-            string envSecret = Environment.GetEnvironmentVariable("KITE_API_SECRET");
-            if (!string.IsNullOrWhiteSpace(envSecret))
-            {
-                Console.WriteLine("Using API secret from KITE_API_SECRET.");
-                return envSecret.Trim();
-            }
-
-            Console.Write($"Enter API secret or press Enter to use configured value ending with {MaskSecret(MySecret)}: ");
-            string inputSecret = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(inputSecret))
-            {
-                return inputSecret.Trim();
-            }
-
-            return MySecret;
-        }
-
-        private static string MaskSecret(string secret)
-        {
-            if (string.IsNullOrEmpty(secret))
-            {
-                return "<empty>";
-            }
-
-            if (secret.Length <= 4)
-            {
-                return secret;
-            }
-
-            return secret.Substring(secret.Length - 4);
         }
 
         private static void initTicker()

@@ -17,14 +17,16 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
     {
         public static void GetHistoricalDataForStock(Kite kite, string instrumentToken, DateTime toDate, string interval = "day", int noOfIterations = 1, int duration = 5) {
 
+            const int maxRetries = 2;
+
             if (interval == "day") {
 
                 string stockName = InstrumentTokenReader.GetSymbolName(instrumentToken) ?? "";
 
                 while (noOfIterations > 0) {
 
-                    DateTime fromDate = new DateTime(2025, 5, 25); //toDate.AddYears(-1 * duration);
-                    int sleep = 1;
+                    DateTime fromDate = new DateTime(2025, 8, 15); //toDate.AddYears(-1 * duration);
+                    int retryCount = 0;
 
                     List<Historical> historicalData = null;
 
@@ -37,13 +39,20 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
                             break;
                         } catch (Exception ex) {
                             Console.WriteLine("exception" + stockName + "  " + noOfIterations+ ex.ToString());
-                            Thread.Sleep(1000 * sleep);
-                            sleep++;
-                            if (sleep == 15) {
+                            if (retryCount >= maxRetries) {
                                 Console.WriteLine("error -------------- " + stockName + " -------------- " + noOfIterations);
                                 break;
                             }
+
+                            retryCount++;
+                            Thread.Sleep(1000 * retryCount);
                         }
+                    }
+
+                    if (historicalData == null) {
+                        noOfIterations--;
+                        toDate = fromDate.AddDays(-1);
+                        continue;
                     }
 
                     List<StocksHistoricalData> stocksHistoricalDatas = new List<StocksHistoricalData>();
@@ -67,7 +76,7 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
                     }
 
 
-                    //HistoricalDataWriter.InsertHistoricalStockData(stocksHistoricalDatas);
+                    HistoricalDataWriter.InsertHistoricalStockData(stocksHistoricalDatas);
                     noOfIterations--;
 
                     toDate = fromDate.AddDays(-1);

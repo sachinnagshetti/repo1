@@ -15,7 +15,7 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
 {
     public class HistoricalStockDataGetter
     {
-        public static void GetHistoricalDataForStock(Kite kite, string instrumentToken, DateTime toDate, string interval = "day", int noOfIterations = 1, int duration = 5) {
+        public static void GetHistoricalDataForAllStocks(Kite kite, string instrumentToken, DateTime toDate, string interval = "day", int noOfIterations = 1, int duration = 5) {
 
             const int maxRetries = 2;
 
@@ -32,7 +32,7 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
 
                     while (true) {
                         try {
-                            historicalData = kite.GetHistoricalData( instrumentToken, fromDate, toDate, interval, false, false);
+                            historicalData = GetHistoricalDataForStock(kite, instrumentToken, fromDate, toDate, interval, false, false);
                             
                             Thread.Sleep(1000);
 
@@ -76,7 +76,7 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
                     }
 
 
-                    HistoricalDataWriter.InsertHistoricalStockData(stocksHistoricalDatas);
+                    //HistoricalDataWriter.InsertHistoricalStockData(stocksHistoricalDatas);
                     noOfIterations--;
 
                     toDate = fromDate.AddDays(-1);
@@ -86,6 +86,10 @@ namespace KiteConnectSample.Helpers.Reader.ZerodhaReader
         
         }
 
+        public static List<Historical> GetHistoricalDataForStock(Kite kite, string instrumentToken, DateTime fromDate, DateTime toDate, string interval, bool continuous, bool oi)
+        {
+            return kite.GetHistoricalData(instrumentToken, fromDate, toDate, interval, continuous, oi);
+        }
 
     }
 

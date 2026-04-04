@@ -45,7 +45,7 @@ namespace KiteConnectSample.Helpers
             Ticker.Connect();
 
             Ticker.Subscribe(Tokens: new UInt32[] { 256265 });
-            Ticker.SetMode(Tokens: new UInt32[] { 256265 }, Mode: Constants.MODE_LTP);
+            Ticker.SetMode(Tokens: new UInt32[] { 256265 }, Mode: KiteConnect.Constants.MODE_LTP);
         }
 
         private static void OnTokenExpire()

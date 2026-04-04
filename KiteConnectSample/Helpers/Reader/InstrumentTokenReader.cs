@@ -9,13 +9,13 @@ namespace KiteConnectSample.Helpers.Reader
     public class InstrumentTokenReader
     {
 
-        static AppDbContext context = new AppDbContext();
-
         public static string GetSymbolName(string instrumentToken)
         {
-            //int total = context.KiteInstruments.Count();
+            if (!long.TryParse(instrumentToken, out var tokenValue))
+                return "";
 
-            return context.KiteInstruments.First(i => i.InstrumentToken.Equals((long.Parse(instrumentToken)))).TradingSymbol ?? "";
+            using var context = new AppDbContext();
+            return context.KiteInstruments.FirstOrDefault(i => i.InstrumentToken == tokenValue)?.TradingSymbol ?? "";
         }
     }
 }

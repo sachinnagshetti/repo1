@@ -10,10 +10,9 @@ namespace KiteConnectSample.Helpers.Writer
     public class HistoricalDataWriter
     {
 
-        static AppDbContext context = new AppDbContext();
-
         public static void InsertHistoricalStockData(List<StocksHistoricalData> historicalData) {
 
+            using var context = new AppDbContext();
             context.StocksHistoricalData.AddRange(historicalData);
             context.SaveChanges();
 

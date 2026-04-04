@@ -85,7 +85,9 @@ namespace KiteConnectSample.Strategies
         {
             ExcelPackage.License.SetNonCommercialOrganization("KiteConnectSample");
 
-            string fileName = $"ConsecutiveGreenWeeks_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+            string outputDir = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "output", "ConsecutiveGreenWeeks");
+            Directory.CreateDirectory(outputDir);
+            string fileName = Path.Combine(outputDir, $"ConsecutiveGreenWeeks_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
             var file = new FileInfo(fileName);
 
             using (var package = new ExcelPackage(file))
@@ -154,21 +156,26 @@ namespace KiteConnectSample.Strategies
             var ranges = new List<Tuple<DateTime, DateTime>>();
             int consecutiveCount = 0;
             int streakStartIndex = 0;
+            bool alreadyRecorded = false;
 
             for (int i = 0; i < candles.Count; i++)
             {
                 if (candles[i].IsGreen)
                 {
                     if (consecutiveCount == 0)
+                    {
                         streakStartIndex = i;
+                        alreadyRecorded = false;
+                    }
 
                     consecutiveCount++;
 
-                    if (consecutiveCount >= required)
+                    if (consecutiveCount == required && !alreadyRecorded)
                     {
                         ranges.Add(Tuple.Create(
                             candles[streakStartIndex].WeekStart,
                             candles[i].WeekEnd));
+                        alreadyRecorded = true;
                     }
                 }
                 else
